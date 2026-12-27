@@ -938,16 +938,82 @@ pages.push({
   related: [['/effekty/', 'Все эффекты'], ['/materialy/', 'Материалы'], ['/showroom/', 'Шоурум']]
 });
 
+/* Размеры WebP/JPEG-файлов для width/height (убирают сдвиг вёрстки на мобильных) */
+function imageFileSize(rel) {
+  try {
+    const p = path.join(siteDir, String(rel).replace(/^\/+/, ''));
+    const b = fs.readFileSync(p);
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const fmt = b.toString('ascii', 12, 16);
+      if (fmt === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+      if (fmt === 'VP8L') { const v = b.readUInt32LE(21); return { w: (v & 0x3fff) + 1, h: ((v >> 14) & 0x3fff) + 1 }; }
+      if (fmt === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(m)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function addImgDims(html) {
+  return String(html).replace(/<img\b[^>]*>/g, (tag) => {
+    if (/\swidth="\d+"/.test(tag) && /\sheight="\d+"/.test(tag)) return tag;
+    const src = (tag.match(/\ssrc="([^"]+)"/) || [])[1];
+    if (!src || /^(https?:|data:)/.test(src)) return tag;
+    const size = imageFileSize(src);
+    if (!size) return tag;
+    return tag.replace(/<img\b/, `<img width="${size.w}" height="${size.h}"`);
+  });
+}
+function mobileTableHtml(html) {
+  return String(html).replace(/<table\b[^>]*class="price-table"[^>]*>[\s\S]*?<\/table>/g, (table) => {
+    const ths = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+    if (!ths.length) return table.replace(/class="price-table"/, 'class="price-table price-table--kv"');
+    let i = 0;
+    return table.replace(/<td\b([^>]*)>/g, (full, attrs) => {
+      const label = ths[i % ths.length].replace(/"/g, '&quot;');
+      i += 1;
+      return `<td data-label="${label}"${attrs}>`;
+    });
+  });
+}
+function prepareArticleBody(body, image, h1) {
+  const coverRel = String(image || '').replace(/^\/+/, '');
+  let cleanBody = String(body || '');
+  let coverFigure = null;
+  const re = /<figure\b[^>]*class="article-figure"[^>]*>[\s\S]*?<\/figure>/g;
+  for (const m of cleanBody.matchAll(re)) {
+    const src = (m[0].match(/<img\b[^>]*\ssrc="([^"]+)"/) || [])[1] || '';
+    if (src.replace(/^\/+/, '') === coverRel) { coverFigure = m[0]; cleanBody = cleanBody.replace(m[0], ''); break; }
+  }
+  if (!coverFigure) {
+    coverFigure = `<figure class="article-figure"><img src="/${coverRel}" alt="${escHtml(h1)}" loading="eager" decoding="async"></figure>`;
+  }
+  coverFigure = addImgDims(coverFigure);
+  if (!/\sloading=/.test(coverFigure)) coverFigure = coverFigure.replace(/<img\b/, '<img loading="eager"');
+  if (!/fetchpriority=/.test(coverFigure)) coverFigure = coverFigure.replace(/<img\b/, '<img fetchpriority="high"');
+  cleanBody = addImgDims(mobileTableHtml(cleanBody));
+  return { body: cleanBody, coverFigure };
+}
+
 for (const a of articles) {
+  const { body: articleBody, coverFigure } = prepareArticleBody(a.body, a.image, a.h1);
   pages.push({
     file: a.file, route: a.route, hash: '', noCapture: true,
-    content: `<section class="page-head"><div class="container">
+    content: `<section class="page-head page-head--article"><div class="container">
       <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span>/</span><a href="/stati/">Статьи</a><span>/</span><span>${escHtml(a.h1)}</span></nav>
       <p class="eyebrow">Статья · Стокдекор</p>
       <h1 class="display">${escHtml(a.h1)}</h1>
       <p class="lead">${escHtml(a.excerpt)}</p>
+      <div class="page-head__cover">${coverFigure}</div>
     </div></section>
-    <section class="section"><div class="container article-content">${a.body}
+    <section class="section"><div class="container article-content">${articleBody}
       <div class="detail-actions"><a class="button button--accent pressable" href="/showroom/">Приехать в шоурум</a><a class="button pressable" href="/stati/">Все статьи</a></div>
     </div></section>`,
     title: a.title,
