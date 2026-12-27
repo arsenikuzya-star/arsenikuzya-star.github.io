@@ -330,7 +330,17 @@ const relatedHints = {
   '/stati/art-beton': 'Арт-бетон: фактуры, цены, технология',
   '/stati/zamsha-i-nubuk': 'Замша и нубук в декоре стен',
   '/stati/kolirovka-po-ncs': 'Колеровка по NCS и выкрасы',
-  '/stati/shtukatura-na-potolok': 'Декоративная штукатурка на потолок'
+  '/stati/shtukatura-na-potolok': 'Декоративная штукатурка на потолок',
+  '/stati/karta-mira-iz-dekorativnoy-shtukaturki': 'Карта мира из штукатурки',
+  '/stati/podgotovka-sten-pod-dekorativnuyu-shtukaturku': 'Подготовка стен под штукатурку',
+  '/stati/instrumenty-dlya-dekorativnoy-shtukaturki-valik-kelmy-i-shpateli': 'Инструменты для штукатурки',
+  '/stati/vidy-dekorativnoy-shtukaturki': 'Виды декоративной штукатурки',
+  '/stati/pesochnaya-shtukatura': 'Песочная штукатурка',
+  '/stati/mazanka': 'Мазанка в интерьере',
+  '/stati/tysyacha-liniy': 'Тысяча линий на стене',
+  '/stati/rzhavchina-i-okisly': 'Ржавчина и окислы',
+  '/stati/metallicheskie-pokrytiya': 'Металлические покрытия',
+  '/stati/master-klass-dekorativnaya-shtukatura-moskva': 'Мастер-классы в Москве'
 };
 const relatedHint = (url) => relatedHints[url.replace(/\.html$/, '').replace(/\/$/, '') || '/'] || 'Открыть раздел';
 
@@ -885,6 +895,22 @@ const articles = [
   }
 ];
 
+/* Статьи второй партии: JSON-файлы из scripts/articles-batch2 */
+const batch2Dir = path.join(siteDir, 'scripts', 'articles-batch2');
+if (fs.existsSync(batch2Dir)) {
+  const batch2Files = fs.readdirSync(batch2Dir).filter((f) => f.endsWith('.json')).sort();
+  for (const f of batch2Files) {
+    const a = JSON.parse(fs.readFileSync(path.join(batch2Dir, f), 'utf8'));
+    articles.push({
+      file: a.file, slug: a.slug, route: { name: 'article', param: a.slug },
+      title: a.title, h1: a.h1, image: a.image, date: a.date, excerpt: a.excerpt,
+      body: a.body, howto: a.howto || null
+    });
+    if (a.faq) faqs[a.file] = a.faq;
+    if (a.related) related[a.file] = a.related;
+  }
+}
+
 const articleCard = (a) => `<a class="card reveal pressable" href="/stati/${a.file.replace(/^statiya-/, '').replace(/\.html$/, '')}/">
   <div class="card__media"><img src="${imgAbs(a.image)}" alt="${escHtml(a.h1)}" loading="lazy" decoding="async"></div>
   <div class="card__body"><span class="card__kicker">Статья · Стокдекор</span><h3 class="card__title">${escHtml(a.h1)}</h3><p class="card__copy">${escHtml(a.excerpt)}</p><div class="card__foot"><span class="note">Читать статью</span><span class="card__arrow" aria-hidden="true">→</span></div></div>
@@ -902,7 +928,7 @@ pages.push({
     <div class="detail-actions"><a class="button button--accent pressable" href="/effekty/">Подобрать эффект</a><a class="button pressable" href="/showroom/">Приехать в шоурум</a><a class="button pressable" href="/ceny/">Цены</a></div>
   </div></section>`,
   title: 'Статьи о декоративных покрытиях и штукатурке | Стокдекор',
-  description: 'Статьи Стокдекора о декоративных покрытиях: ванная и влагостойкие решения, арт-бетон, замша и нубук, колеровка по NCS, потолок, мокрый шёлк, лак и воск. Практические советы мастеров из Artplay.',
+  description: 'Статьи Стокдекора о декоративных покрытиях: подготовка стен, инструменты, виды штукатурки, карта мира, мазанка, песочная фактура, ржавчина и металлы, мастер-классы. Практические советы мастеров из Artplay.',
   image: tessutiImg, priority: '0.7', robots: 'index,follow',
   jsonLd: graph([
     breadcrumbs([{ name: 'Главная', url: `${BASE}/` }, { name: 'Статьи', url: `${BASE}/stati.html` }]),

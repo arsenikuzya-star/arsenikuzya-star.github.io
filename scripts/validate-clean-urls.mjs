@@ -20,7 +20,7 @@ function walk(dir) {
 }
 walk(site);
 console.log('HTML pages:', pages.length);
-if (pages.length !== 63) problems.push(`Страниц ${pages.length}, ожидалось 63`);
+if (pages.length !== 73) problems.push(`Страниц ${pages.length}, ожидалось 73`);
 const titles = new Map(), descs = new Map(), canon = new Map();
 const indexable = [];
 for (const file of pages) {
@@ -83,7 +83,7 @@ if (!eff.includes('Краски Бриз · Россия')) problems.push('effek
 const effLinks = (eff.match(/href="\/effekty\/[^"]+\//g) || []).length;
 console.log('effekty internal effect links:', effLinks);
 const stati = fs.readFileSync(path.join(site, 'stati/index.html'), 'utf8');
-for (const u of ['/stati/mokryy-shelk/', '/stati/dekorativnaya-shtukatura-svoimi-rukami/', '/stati/lak-i-vosk/', '/stati/dekorativnaya-shtukatura-v-vannoy/', '/stati/art-beton/', '/stati/zamsha-i-nubuk/', '/stati/kolirovka-po-ncs/', '/stati/shtukatura-na-potolok/']) if (!stati.includes(u)) problems.push('stati: нет ссылки ' + u);
+for (const u of ['/stati/mokryy-shelk/', '/stati/dekorativnaya-shtukatura-svoimi-rukami/', '/stati/lak-i-vosk/', '/stati/dekorativnaya-shtukatura-v-vannoy/', '/stati/art-beton/', '/stati/zamsha-i-nubuk/', '/stati/kolirovka-po-ncs/', '/stati/shtukatura-na-potolok/', '/stati/karta-mira-iz-dekorativnoy-shtukaturki/', '/stati/podgotovka-sten-pod-dekorativnuyu-shtukaturku/', '/stati/instrumenty-dlya-dekorativnoy-shtukaturki-valik-kelmy-i-shpateli/', '/stati/vidy-dekorativnoy-shtukaturki/', '/stati/pesochnaya-shtukatura/', '/stati/mazanka/', '/stati/tysyacha-liniy/', '/stati/rzhavchina-i-okisly/', '/stati/metallicheskie-pokrytiya/', '/stati/master-klass-dekorativnaya-shtukatura-moskva/']) if (!stati.includes(u)) problems.push('stati: нет ссылки ' + u);
 const header = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 if (!header.includes('data-nav="articles"') || !header.includes('href="/stati/"')) problems.push('Навигация: нет Статей');
 if (header.includes('effekty.html') || header.includes('sanmarco.html')) problems.push('В index остались старые .html ссылки');
@@ -132,6 +132,16 @@ const checks = [
   ['/stati/zamsha-i-nubuk/', 'Замша и нубук в декоре стен', 'article-zamsha'],
   ['/stati/kolirovka-po-ncs/', 'Колеровка декоративной штукатурки по NCS', 'article-ncs'],
   ['/stati/shtukatura-na-potolok/', 'Декоративная штукатурка на потолок', 'article-potolok'],
+  ['/stati/karta-mira-iz-dekorativnoy-shtukaturki/', 'Карта мира на стене из декоративной штукатурки', 'article-karta'],
+  ['/stati/podgotovka-sten-pod-dekorativnuyu-shtukaturku/', 'Подготовка стен под декоративную штукатурку', 'article-podgotovka'],
+  ['/stati/instrumenty-dlya-dekorativnoy-shtukaturki-valik-kelmy-i-shpateli/', 'Инструменты для декоративной штукатурки', 'article-instrumenty'],
+  ['/stati/vidy-dekorativnoy-shtukaturki/', 'Виды декоративной штукатурки', 'article-vidy'],
+  ['/stati/pesochnaya-shtukatura/', 'Песочная штукатурка', 'article-pesochnaya'],
+  ['/stati/mazanka/', 'Мазанка в интерьере', 'article-mazanka'],
+  ['/stati/tysyacha-liniy/', 'Тысяча линий на стене', 'article-tysyacha'],
+  ['/stati/rzhavchina-i-okisly/', 'Ржавчина и окислы в интерьере', 'article-rzhavchina'],
+  ['/stati/metallicheskie-pokrytiya/', 'Металлические покрытия для стен', 'article-metall'],
+  ['/stati/master-klass-dekorativnaya-shtukatura-moskva/', 'Мастер-классы по декоративной штукатурке в Москве', 'article-master-klass'],
   ['/ceny/', 'Цены на декоративную штукатурку', 'ceny'],
   ['/#/effect/sm-379-379-stucco-veneziano', '379 Stucco Veneziano', 'legacy-hash'],
   ['/effekty.html', 'Эффекты декоративных покрытий', 'legacy-path']
