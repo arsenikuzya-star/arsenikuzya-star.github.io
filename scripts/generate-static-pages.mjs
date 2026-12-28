@@ -924,7 +924,7 @@ pages.push({
     <h1 class="display">Статьи о декоративных покрытиях</h1>
     <p class="lead">Понятные гиды по фактурам, материалам и уходу: как выбрать декоративную штукатурку, чем отличаются эффекты, как подготовить стены и не ошибиться с исполнением. Пишем то, что спрашивают в шоуруме.</p>
   </div></section>
-  <section class="section"><div class="container"><div class="grid-3 compact-card-grid">${articles.map(articleCard).join('')}</div>
+  <section class="section"><div class="container"><div class="grid-3 compact-card-grid article-cards">${articles.map(articleCard).join('')}</div>
     <div class="detail-actions"><a class="button button--accent pressable" href="/effekty/">Подобрать эффект</a><a class="button pressable" href="/showroom/">Приехать в шоурум</a><a class="button pressable" href="/ceny/">Цены</a></div>
   </div></section>`,
   title: 'Статьи о декоративных покрытиях и штукатурке | Стокдекор',

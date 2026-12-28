@@ -533,3 +533,33 @@ body::before { content: none; }
   .article-content .table-wrap .price-table--kv tr { padding: 12px 14px; }
   .article-content .table-wrap .price-table td a { color: inherit; text-decoration-color: rgba(235,197,148,.55); }
 }
+
+/* Mobile: article cards in the hub — wide 16:9 cover on top, text below */
+@media (max-width: 680px) {
+  .grid-3.compact-card-grid.article-cards { gap: 16px; }
+  .article-cards .card:not(.product-card) {
+    display: flex; flex-direction: column; align-items: stretch;
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  }
+  .article-cards .card:not(.product-card) .card__media {
+    width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 0; border-radius: 0; background: var(--paper-3);
+  }
+  .article-cards .card:not(.product-card) .card__media img {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;
+  }
+  .article-cards .card:not(.product-card) .card__body {
+    padding: 14px 14px 13px; gap: 6px; justify-content: flex-start; min-width: 0;
+  }
+  .article-cards .card:not(.product-card) .card__kicker {
+    font-size: .74rem; letter-spacing: 0; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  .article-cards .card:not(.product-card) .card__title {
+    font-size: 1.18rem; line-height: 1.18;
+    display: block; -webkit-line-clamp: unset; -webkit-box-orient: initial; overflow: visible;
+  }
+  .article-cards .card:not(.product-card) .card__copy { font-size: .9rem; line-height: 1.45; color: var(--ink-soft); }
+  .article-cards .card:not(.product-card) .card__foot {
+    margin-top: 6px; padding-top: 9px; border-top: 1px solid var(--line); gap: 4px 8px; font-size: .8rem;
+  }
+  .article-cards .card:not(.product-card) .note { font-size: .78rem; }
+}
